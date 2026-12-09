@@ -28,8 +28,6 @@
 
 static const QString kAllChat = QStringLiteral("Пользователи");
 
-// ---------- вспомогательные функции ----------
-
 static QString privateName(const QString &a, const QString &b)
 {
     return a < b ? a + "|" + b : b + "|" + a;
@@ -118,7 +116,6 @@ static QByteArray pickSmallImage(QWidget *parent, const QString &title)
     return bytes;
 }
 
-// ---------- конструктор ----------
 
 MainWindow::MainWindow(const QString &login, QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow), m_login(login)
@@ -177,13 +174,11 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
     return QMainWindow::eventFilter(obj, event);
 }
 
-// ---------- дерево ----------
 
 void MainWindow::loadTree()
 {
     ui->treeChats->clear();
 
-    // «Все пользователи»: общий чат + список людей для личных чатов
     auto *all = new QTreeWidgetItem(ui->treeChats, QStringList(kAllChat));
     all->setData(0, Qt::UserRole, KindAll);
     all->setData(0, Qt::UserRole + 1, QString());
@@ -200,7 +195,6 @@ void MainWindow::loadTree()
         }
     }
 
-    // «Мои группы»: чаты, где я участник, кроме общего и чатов из двух человек
     auto *groups = new QTreeWidgetItem(ui->treeChats, QStringList("Мои группы"));
     groups->setData(0, Qt::UserRole, KindHeader);
 
@@ -256,7 +250,6 @@ void MainWindow::refreshTree()
         ++it;
     }
 
-    // открытой группы больше нет в списке (удалили, вышли) — переходим на первый чат
     if (!found && ui->treeChats->topLevelItemCount() > 0) {
         QTreeWidgetItem *first = ui->treeChats->topLevelItem(0);
         ui->treeChats->setCurrentItem(first);
@@ -279,7 +272,7 @@ void MainWindow::onItemClicked(QTreeWidgetItem *item, int)
     if (m_kind == KindGroup)
         m_chat = m_target;
     else if (m_kind == KindUser)
-        m_chat = findPrivateChat(m_target);     // пусто, если чата ещё нет
+        m_chat = findPrivateChat(m_target);
     else
         m_chat = kAllChat;
 
@@ -288,7 +281,6 @@ void MainWindow::onItemClicked(QTreeWidgetItem *item, int)
     showMessages();
 }
 
-// ---------- переписка ----------
 
 QString MainWindow::convWhere(QVariantList &b) const
 {
@@ -383,7 +375,6 @@ void MainWindow::refreshMessages()
     if (++m_tick % 10 == 0)
         refreshTree();
 
-    // человек мог первым написать мне: личный чат появился, пока я смотрел пустой
     if (m_kind == KindUser && m_chat.isEmpty()) {
         QString c = findPrivateChat(m_target);
         if (!c.isEmpty()) {
@@ -418,7 +409,6 @@ void MainWindow::onAnchorClicked(const QUrl &url)
     showMessages();
 }
 
-// ---------- заголовок ----------
 
 void MainWindow::updateHeader()
 {
@@ -451,7 +441,6 @@ void MainWindow::updateHeader()
     ui->lblTitle->setText(html);
 }
 
-// ---------- отправка ----------
 
 void MainWindow::onAttach()
 {
@@ -483,7 +472,6 @@ void MainWindow::onSend()
     QString chat = m_chat;
 
     if (m_kind == KindUser && chat.isEmpty()) {
-        // первое сообщение человеку: создаём чат из двух участников
         chat = createPrivateChat(m_target);
         if (chat.isEmpty())
             return;
@@ -520,7 +508,6 @@ void MainWindow::onSend()
     showMessages();
 }
 
-// ---------- личные чаты ----------
 
 QString MainWindow::findPrivateChat(const QString &other) const
 {
@@ -549,7 +536,6 @@ QString MainWindow::createPrivateChat(const QString &other)
     q.addBindValue(m_login);
     if (!q.exec()) {
         db.rollback();
-        // возможно, собеседник создал этот чат в ту же секунду
         QString existing = findPrivateChat(other);
         if (!existing.isEmpty())
             return existing;
@@ -577,7 +563,6 @@ QString MainWindow::createPrivateChat(const QString &other)
     return name;
 }
 
-// ---------- меню дерева ----------
 
 void MainWindow::onTreeContextMenu(const QPoint &pos)
 {
@@ -604,7 +589,6 @@ void MainWindow::onTreeContextMenu(const QPoint &pos)
     if (kind == KindGroup) {
         menu.addSeparator();
 
-        // фото и описание могут менять все участники
         aEdit = menu.addAction("Изменить фото и описание...");
 
         if (canManageGroup(chat)) {
@@ -648,7 +632,6 @@ void MainWindow::changeMyPhoto()
     showMessages();
 }
 
-// ---------- группы ----------
 
 int MainWindow::memberCount(const QString &chat) const
 {
