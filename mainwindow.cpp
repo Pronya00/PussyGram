@@ -26,7 +26,7 @@
 #include <QUrl>
 #include <QKeyEvent>
 
-static const QString kAllChat = QStringLiteral("Все пользователи");
+static const QString kAllChat = QStringLiteral("Пользователи");
 
 // ---------- вспомогательные функции ----------
 
